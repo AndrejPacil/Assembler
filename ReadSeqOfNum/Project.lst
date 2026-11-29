@@ -1,4 +1,4 @@
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/29/26 15:55:17
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/29/26 16:34:58
 MASM Template						(main.asm  Page 1 - 1
 
 
@@ -25,60 +25,179 @@ Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/29/26 15:55:17
 
  00000000			.data
 
- = 00000014			sequenceSize equ 20
- 00000000  00000014 [		sequence DW sequenceSize dup(?)
+ = 00000004			sequenceLength equ 4
+ 00000000  00000004 [		sequence DW sequenceLength dup(?)
 	    0000
 	   ]
+ 00000008 0000			lowestNum DW ?
+
+ 0000000A 54 68 65 20 4C	message1 DB "The Lowest Number in sequence is : ",0
+	   6F 77 65 73 74
+	   20 4E 75 6D 62
+	   65 72 20 69 6E
+	   20 73 65 71 75
+	   65 6E 63 65 20
+	   69 73 20 3A 20
+	   00
+ 0000002E 54 68 65 20 69	message2 DB "The index of the LN is : ",0
+	   6E 64 65 78 20
+	   6F 66 20 74 68
+	   65 20 4C 4E 20
+	   69 73 20 3A 20
+	   00
 
  00000000			.code
 
- 00000000			ReadSequence PROC uses  ebx ecx esi paSequence, paSize
+ 00000000			ReadSequence PROC uses eax ebx ecx esi paSequence, paSequenceLength
+
  00000000  55		   *	    push   ebp
  00000001  8B EC	   *	    mov    ebp, esp
- 00000003  53		   *	    push   ebx
- 00000004  51		   *	    push   ecx
- 00000005  56		   *	    push   esi
- 00000006  B8 00000000		mov eax, 0
- 0000000B  8B 5D 08		mov ebx, paSequence
- 0000000E  8B 55 0C		mov edx, paSize
- 00000011  BE 00000000		mov esi, 0
+ 00000003  50		   *	    push   eax
+ 00000004  53		   *	    push   ebx
+ 00000005  51		   *	    push   ecx
+ 00000006  56		   *	    push   esi
+ 00000007  8B 5D 08		mov ebx, paSequence
+ 0000000A  8B 4D 0C		mov ecx, paSequenceLength
+ 0000000D  BE 00000000		mov esi, 0
+
+ 00000012			Cycle:	
+ 00000012  E8 00000000 E		call ReadDec
+ 00000017  66| 89 04 73			mov [ebx + esi * 2], ax
+ 0000001B  46				inc esi
+ 0000001C  E2 F4			loop Cycle
+ 0000001E			Finish:
+					ret
+ 0000001E  5E		   *	    pop    esi
+ 0000001F  59		   *	    pop    ecx
+ 00000020  5B		   *	    pop    ebx
+ 00000021  58		   *	    pop    eax
+ 00000022  C9		   *	    leave  
+ 00000023  C2 0008	   *	    ret    00008h
+
+ 00000026			ReadSequence ENDP
+
+ 00000026			IndexOfNumInSequence PROC uses ebx ecx edx esi paSequence , paLength, paNumber
+
+ 00000026  55		   *	    push   ebp
+ 00000027  8B EC	   *	    mov    ebp, esp
+ 00000029  53		   *	    push   ebx
+ 0000002A  51		   *	    push   ecx
+ 0000002B  52		   *	    push   edx
+ 0000002C  56		   *	    push   esi
+ 0000002D  BE 00000000		mov esi, 0
+ 00000032  B9 00000000		mov ecx, 0
+ 00000037  BA 00000000		mov edx, 0
+ 0000003C  8B 4D 0C		mov ecx, paLength
+ 0000003F  8B 5D 08		mov ebx, paSequence
+ 00000042  8B 55 10		mov edx, paNumber
+
+ 00000045			Cycle:
+ 00000045  66| 3B 14 73			cmp  dx, [ebx + esi * 2]
+ 00000049  74 10			je Finish
+ 0000004B  46				inc esi
+ 0000004C  E2 F7			loop Cycle
+ 0000004E			NotInSequence:
+ 0000004E  B8 FFFFFFFF			mov eax, -1
+					ret
+ 00000053  5E		   *	    pop    esi
+ 00000054  5A		   *	    pop    edx
+ 00000055  59		   *	    pop    ecx
+ 00000056  5B		   *	    pop    ebx
+ 00000057  C9		   *	    leave  
+ 00000058  C2 000C	   *	    ret    0000Ch
+
+ 0000005B			Finish:
+ 0000005B  8B C6			mov eax, esi
+					ret
+ 0000005D  5E		   *	    pop    esi
+ 0000005E  5A		   *	    pop    edx
+ 0000005F  59		   *	    pop    ecx
+ 00000060  5B		   *	    pop    ebx
+ 00000061  C9		   *	    leave  
+ 00000062  C2 000C	   *	    ret    0000Ch
+ 00000065			IndexOfNumInSequence ENDP
 
 
- 00000016			Cycle:
+ 00000065			SmallestNum PROC uses ebx ecx edx esi paSequence, paLength
+ 00000065  55		   *	    push   ebp
+ 00000066  8B EC	   *	    mov    ebp, esp
+ 00000068  53		   *	    push   ebx
+ 00000069  51		   *	    push   ecx
+ 0000006A  52		   *	    push   edx
+ 0000006B  56		   *	    push   esi
+ 0000006C  BA 00000000		mov edx, 0
+ 00000071  B9 00000000		mov ecx, 0
+ 00000076  B8 00000000		mov eax, 0
+ 0000007B  8B 4D 0C		mov ecx, paLength
+ 0000007E  8B 5D 08		mov ebx, paSequence
+ 00000081  BE 00000000		mov esi, 0
+ 00000086  66| 8B 13		mov dx, [ebx]
+ 00000089  49			dec ecx
+ 0000008A			Cycle:
+ 0000008A  46				inc esi
+ 0000008B  66| 3B 14 73			cmp dx, [ebx + esi * 2 ]
+ 0000008F  7F 04			jg ChangeNumber
 					
- 00000016  E8 00000000 E		call ReadDec
-					mov ebx[ebx + esi * 2], eax
-main.asm(22) : error A2029:multiple base registers not allowed
+ 00000091			Continue:
+ 00000091  E2 F7			loop Cycle
+ 00000093  EB 06			jmp Finish
+					
+ 00000095			ChangeNumber:
+ 00000095  66| 8B 14 73			mov dx, [ebx + esi * 2 ]
+ 00000099  EB F6			jmp Continue
+					
+ 0000009B			Finish:
 
- 0000001B  8B C3			mov eax, ebx
- 0000001D  E8 00000000 E		call WriteDec
+ 0000009B  8B C2			mov eax, edx
+					ret 
+ 0000009D  5E		   *	    pop    esi
+ 0000009E  5A		   *	    pop    edx
+ 0000009F  59		   *	    pop    ecx
+ 000000A0  5B		   *	    pop    ebx
+ 000000A1  C9		   *	    leave  
+ 000000A2  C2 0008	   *	    ret    00008h
+ 000000A5				SmallestNum ENDP
 
 
 
+ 000000A5			main PROC
+ 000000A5  B8 00000000		mov eax, 0
+				INVOKE ReadSequence, offset sequence, sequenceLength
+ 000000AA  6A 04	   *	    push   +000000004h
+ 000000AC  68 00000000 R   *	    push   dword  ptr OFFSET FLAT: sequence
+ 000000B1  E8 FFFFFF4A	   *	    call   ReadSequence
 
 
-				ret
- 00000022  5E		   *	    pop    esi
- 00000023  59		   *	    pop    ecx
- 00000024  5B		   *	    pop    ebx
- 00000025  C9		   *	    leave  
- 00000026  C2 0008	   *	    ret    00008h
- 00000029			ReadSequence ENDP
+				INVOKE SmallestNum, offset sequence, sequenceLength
+ 000000B6  6A 04	   *	    push   +000000004h
+ 000000B8  68 00000000 R   *	    push   dword  ptr OFFSET FLAT: sequence
+ 000000BD  E8 FFFFFFA3	   *	    call   SmallestNum
+ 000000C2  66| A3		mov lowestNum, ax
+	   00000008 R
+ 000000C8  BA 0000000A R	mov edx, offset message1
+ 000000CD  E8 00000000 E	call WriteString
+ 000000D2  E8 00000000 E	call WriteDec
+ 000000D7  E8 00000000 E	call CRLF
+				INVOKE IndexOfNumInSequence, offset sequence, sequenceLength, lowestNum
+ 000000DC  66| 6A 00	   *	    pushw  000h
+ 000000DF  66| FF 35
+	   00000008 R	   *	    push   lowestNum
+ 000000E6  6A 04	   *	    push   +000000004h
+ 000000E8  68 00000000 R   *	    push   dword  ptr OFFSET FLAT: sequence
+ 000000ED  E8 FFFFFF34	   *	    call   IndexOfNumInSequence
+ 000000F2  BA 0000002E R	mov edx, offset message2
+ 000000F7  E8 00000000 E	call WriteString
+ 000000FC  E8 00000000 E	call WriteDec
+ 00000101  E8 00000000 E	call CRLF
 
- 00000029			main PROC
-
-				INVOKE ReadSequence, offset sequence, sequenceSize
- 00000029  6A 14	   *	    push   +000000014h
- 0000002B  68 00000000 R   *	    push   dword  ptr OFFSET FLAT: sequence
- 00000030  E8 FFFFFFCB	   *	    call   ReadSequence
 
 					exit
- 00000035  6A 00	   *	    push   +000000000h
- 00000037  E8 00000000 E   *	    call   ExitProcess
- 0000003C			main ENDP
+ 00000106  6A 00	   *	    push   +000000000h
+ 00000108  E8 00000000 E   *	    call   ExitProcess
+ 0000010D			main ENDP
 
 				END main
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/29/26 15:55:17
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/29/26 16:34:58
 MASM Template						(main.asm  Symbols 2 - 1
 
 
@@ -172,8 +291,8 @@ Segments and Groups:
 
 FLAT . . . . . . . . . . . . . .	GROUP
 STACK  . . . . . . . . . . . . .	32 Bit	 00001000 Para	  Stack	  'STACK'	 
-_DATA  . . . . . . . . . . . . .	32 Bit	 00000028 Para	  Public  'DATA'	
-_TEXT  . . . . . . . . . . . . .	32 Bit	 00000047 Para	  Public  'CODE'	
+_DATA  . . . . . . . . . . . . .	32 Bit	 00000048 Para	  Public  'DATA'	
+_TEXT  . . . . . . . . . . . . .	32 Bit	 0000010D Para	  Public  'CODE'	
 
 
 Procedures, parameters, and locals:
@@ -219,6 +338,13 @@ HeapCreate . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 HeapDestroy  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 HeapFree . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 HeapSize . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+IndexOfNumInSequence . . . . . .	P Near	 00000026 _TEXT	Length= 0000003F Public STDCALL
+  paSequence . . . . . . . . . .	DWord	 bp + 00000008
+  paLength . . . . . . . . . . .	DWord	 bp + 0000000C
+  paNumber . . . . . . . . . . .	DWord	 bp + 00000010
+  Cycle  . . . . . . . . . . . .	L Near	 00000045 _TEXT	
+  NotInSequence  . . . . . . . .	L Near	 0000004E _TEXT	
+  Finish . . . . . . . . . . . .	L Near	 0000005B _TEXT	
 IsDigit  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 LocalFree  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 MessageBoxA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
@@ -242,10 +368,11 @@ ReadHex  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 ReadInt  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 ReadKeyFlush . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 ReadKey  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-ReadSequence . . . . . . . . . .	P Near	 00000000 _TEXT	Length= 00000034 Public STDCALL
+ReadSequence . . . . . . . . . .	P Near	 00000000 _TEXT	Length= 00000026 Public STDCALL
   paSequence . . . . . . . . . .	DWord	 bp + 00000008
-  paSize . . . . . . . . . . . .	DWord	 bp + 0000000C
-  Cycle  . . . . . . . . . . . .	L Near	 00000016 _TEXT	
+  paSequenceLength . . . . . . .	DWord	 bp + 0000000C
+  Cycle  . . . . . . . . . . . .	L Near	 00000012 _TEXT	
+  Finish . . . . . . . . . . . .	L Near	 0000001E _TEXT	
 ReadString . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 SetConsoleCursorInfo . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 SetConsoleCursorPosition . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
@@ -259,6 +386,13 @@ SetLocalTime . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 SetTextColor . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 ShowFPUStack . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 Sleep  . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SmallestNum  . . . . . . . . . .	P Near	 00000065 _TEXT	Length= 00000040 Public STDCALL
+  paSequence . . . . . . . . . .	DWord	 bp + 00000008
+  paLength . . . . . . . . . . .	DWord	 bp + 0000000C
+  Cycle  . . . . . . . . . . . .	L Near	 0000008A _TEXT	
+  Continue . . . . . . . . . . .	L Near	 00000091 _TEXT	
+  ChangeNumber . . . . . . . . .	L Near	 00000095 _TEXT	
+  Finish . . . . . . . . . . . .	L Near	 0000009B _TEXT	
 StrLength  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 Str_compare  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 Str_copy . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
@@ -284,7 +418,7 @@ WriteStackFrame  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 WriteString  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 WriteToFile  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 WriteWindowsMsg  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-main . . . . . . . . . . . . . .	P Near	 00000034 _TEXT	Length= 00000013 Public STDCALL
+main . . . . . . . . . . . . . .	P Near	 000000A5 _TEXT	Length= 00000068 Public STDCALL
 printf . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
 scanf  . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
 wsprintfA  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
@@ -516,13 +650,16 @@ lightGray  . . . . . . . . . . .	Number	 00000007h
 lightGreen . . . . . . . . . . .	Number	 0000000Ah   
 lightMagenta . . . . . . . . . .	Number	 0000000Dh   
 lightRed . . . . . . . . . . . .	Number	 0000000Ch   
+lowestNum  . . . . . . . . . . .	Word	 00000008 _DATA	
 magenta  . . . . . . . . . . . .	Number	 00000005h   
+message1 . . . . . . . . . . . .	Byte	 0000000A _DATA	
+message2 . . . . . . . . . . . .	Byte	 0000002E _DATA	
 red  . . . . . . . . . . . . . .	Number	 00000004h   
-sequenceSize . . . . . . . . . .	Number	 00000014h   
+sequenceLength . . . . . . . . .	Number	 00000004h   
 sequence . . . . . . . . . . . .	Word	 00000000 _DATA	
 white  . . . . . . . . . . . . .	Number	 0000000Fh   
 wsprintf . . . . . . . . . . . .	Text   	 wsprintfA
 yellow . . . . . . . . . . . . .	Number	 0000000Eh   
 
 	   0 Warnings
-	   1 Errors
+	   0 Errors
