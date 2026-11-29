@@ -1,63 +1,82 @@
 TITLE MASM Template						(main.asm)
 
 INCLUDE Irvine32.inc
+
 .data
 
-postupnost DW 51,1,3,8,9,2
-dlzka equ LENGTHOF postupnost
-sprava1 DB "NAjmenise cislo je : ",0
-sprava2 DB "Poradie cisla v zozname je: ",0
-medzera DB " ",0Ah
+sequence DW 51,5,3,8,9,6
+sequenceLength equ LENGTHOF sequence
+message1 DB "The Lowest Number in sequence is : ",0
+message2 DB "The index of the LN is : ",0
 
-
-
- 
 .code
+IndexOfNumInSequence PROC uses ebx ecx edx esi paSequence , paLength, paNumber
+
+mov esi, 0
+mov ecx, 0
+mov edx, 0
+mov ecx, paLength
+mov ebx, paSequence
+mov edx, paNumber
+
+Cycle:
+	cmp  dx, [ebx + esi * 2]
+	je Finish
+	inc esi
+	loop Cycle
+NotInSequence:
+	mov eax, -1
+	ret
+
+Finish:
+	mov eax, [paSequence + esi * 2]
+	ret
+IndexOfNumInSequence ENDP
+
+
+SmallestNum PROC uses ebx ecx edx esi paSequence, paLength
+mov edx, 0
+mov ecx, 0
+mov eax, 0
+mov ecx, paLength
+mov ebx, paSequence
+mov esi, 0
+mov dx, [ebx]
+dec ecx
+Cycle:
+	inc esi
+	cmp dx, [ebx + esi * 2 ]
+	jg ChangeNumber
+	
+Continue:
+	loop Cycle
+	jmp Finish
+	
+ChangeNumber:
+	mov dx, [ebx + esi * 2 ]
+	jmp Continue
+	
+Finish:
+
+	mov eax, edx
+	ret 
+	SmallestNum ENDP
+
 
 main PROC
 
-mov esi, 1
-mov eax, 0
-mov ax, postupnost
-mov ebx, 0
-
-Cyklus:
-	
-	cmp esi, dlzka
-	je Koniec
-	cmp postupnost[esi], ax
-	jle ZmenCislo
-
-
-	inc esi
-	jmp Cyklus
-ZmenCislo:
-	
-	mov ax, postupnost[esi]
-	mov ebx, esi
-	inc esi
-	jmp Cyklus
-
-Koniec:
-	mov edx, offset sprava1
-	call WriteString
-	mov edx, offset medzera
-	call WriteString
-	call WriteDec
-	mov edx, offset medzera
-	call WriteString
-	mov edx, offset sprava2
-	call WriteString
-	mov edx, offset medzera
-	mov eax, ebx
-	
-	call WriteDec
-
-
-	
+INVOKE SmallestNum, offset sequence, sequenceLength
+mov edx, offset message1
+call WriteString
+call WriteDec
+call CRLF
+INVOKE IndexOfNumInSequence, offset sequence, sequenceLength, 7
+mov edx, offset message2
+call WriteString
+call WriteDec
+call CRLF
 
 	exit
 main ENDP
 
 END main
-prerorbit na proceduru
