@@ -8,6 +8,7 @@ sequence DW 51,5,3,8,9,6
 sequenceLength equ LENGTHOF sequence
 message1 DB "The Lowest Number in sequence is : ",0
 message2 DB "The index of the LN is : ",0
+lowestNum DW ?
 
 .code
 IndexOfNumInSequence PROC uses ebx ecx edx esi paSequence , paLength, paNumber
@@ -29,7 +30,7 @@ NotInSequence:
 	ret
 
 Finish:
-	mov eax, [paSequence + esi * 2]
+	mov eax, esi
 	ret
 IndexOfNumInSequence ENDP
 
@@ -66,11 +67,12 @@ Finish:
 main PROC
 
 INVOKE SmallestNum, offset sequence, sequenceLength
+mov lowestNum, ax
 mov edx, offset message1
 call WriteString
 call WriteDec
 call CRLF
-INVOKE IndexOfNumInSequence, offset sequence, sequenceLength, 7
+INVOKE IndexOfNumInSequence, offset sequence, sequenceLength, lowestNum
 mov edx, offset message2
 call WriteString
 call WriteDec
