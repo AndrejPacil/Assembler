@@ -1,4 +1,4 @@
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/29/26 17:44:42
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/30/26 16:21:49
 MASM Template						(main.asm  Page 1 - 1
 
 
@@ -31,9 +31,7 @@ Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/29/26 17:44:42
  = 0000000A			seqLength equ LENGTHOF sequence
 
  00000000			.code
-
- 00000000			AddNumToSeq PROC uses eax ebx ecx edx esi paSequence, paLength
-
+ 00000000			MoveSequence PROC uses eax ebx ecx edx esi paSequence, paIndex, paSize, paNumToInsert
  00000000  55		   *	    push   ebp
  00000001  8B EC	   *	    mov    ebp, esp
  00000003  50		   *	    push   eax
@@ -41,63 +39,127 @@ Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/29/26 17:44:42
  00000005  51		   *	    push   ecx
  00000006  52		   *	    push   edx
  00000007  56		   *	    push   esi
- 00000008  8B 5D 08		mov ebx, paSequence
- 0000000B  8B 4D 0C		mov ecx, paLength
- 0000000E  BE 00000000		mov esi, 0
+ 00000008  8B 4D 10		mov ecx, paSize ; 9
 
+ 0000000B  8B 5D 08		mov ebx, paSequence
+ 0000000E  8B 75 0C		mov esi, paIndex ; 1
+ 00000011  8B 45 14		mov eax, paNumtoInsert
+ 00000014  BA 00000000		mov edx, 0
 
- 00000013  E8 00000000 E	call ReadDec
+ 00000019			PushCycle:
+ 00000019  FF 34 73			push [ebx + esi * 2]
+ 0000001C  46				inc esi
+ 0000001D  E2 FA			loop PushCycle
+ 0000001F  8B 75 0C			mov esi, paIndex
+ 00000022  8B 4D 10			mov ecx, paSize
+ 00000025  66| 89 04 73			mov [ebx + esi * 2], ax
 
- 00000018			Cycle:
- 00000018  39 04 73			cmp [ebx + esi * 2], eax
- 0000001B  7F 00			jg AddToSeq
-
-
-
-
- 0000001D			AddToSeq:
- 0000001D  89 04 73			mov [ebx + esi * 2], eax
-
-
-
-
+ 00000029  8B D5			mov edx,ebp
+ 0000002B  83 EA 14			sub edx, 20
+ 0000002E  46				inc esi
 					
+ 0000002F			MoveCycle:
+					
+ 0000002F  83 EA 04			sub edx, 4
+ 00000032  66| 8B 02			mov ax, [edx] ;toto je 3 28 je 4
+ 00000035  66| 89 04 73			mov [ebx + esi * 2], ax
+ 00000039  46				inc esi
+ 0000003A  E2 F3			loop MoveCycle
 
+ 0000003C  B8 00000000			mov eax, 0
+ 00000041  8B 45 10			mov eax, paSize
+ 00000044  6B C0 04			imul eax, 4
 
+ 00000047  03 E0			add esp, eax
+				ret 
+ 00000049  5E		   *	    pop    esi
+ 0000004A  5A		   *	    pop    edx
+ 0000004B  59		   *	    pop    ecx
+ 0000004C  5B		   *	    pop    ebx
+ 0000004D  58		   *	    pop    eax
+ 0000004E  C9		   *	    leave  
+ 0000004F  C2 0010	   *	    ret    00010h
+ 00000052			MoveSequence ENDP
 
+ 00000052			AddNumToSeq PROC uses eax ebx ecx edx esi paSequence, paLength
+ 00000052  55		   *	    push   ebp
+ 00000053  8B EC	   *	    mov    ebp, esp
+ 00000055  50		   *	    push   eax
+ 00000056  53		   *	    push   ebx
+ 00000057  51		   *	    push   ecx
+ 00000058  52		   *	    push   edx
+ 00000059  56		   *	    push   esi
+ 0000005A  8B 5D 08		mov ebx, paSequence
+ 0000005D  8B 4D 0C		mov ecx, paLength
+ 00000060  BE 00000000		mov esi, 0
+ 00000065  BA 00000000		mov edx, 0 ;cislo na vlozenie
+ 0000006A  B8 00000000		mov eax, 0
+ 0000006F  49			dec ecx
 
+ 00000070  E8 00000000 E	call ReadDec
+ 00000075  8B D0		mov edx, eax
+ 00000077  E8 00000000 E	call CRLF
+ 0000007C  E8 00000000 E	call CRLF
+ 00000081  E8 00000000 E	call CRLF
+
+ 00000086			Cycle:
+					
+ 00000086  66| 39 14 73			cmp [ebx + esi * 2], dx
+ 0000008A  7F 10			jg AddToSeq
+ 0000008C  46				inc esi
+ 0000008D  E2 F7			loop Cycle
+ 0000008F  66| 89 14 73			mov [ebx + esi * 2], dx	
+					ret
+ 00000093  5E		   *	    pop    esi
+ 00000094  5A		   *	    pop    edx
+ 00000095  59		   *	    pop    ecx
+ 00000096  5B		   *	    pop    ebx
+ 00000097  58		   *	    pop    eax
+ 00000098  C9		   *	    leave  
+ 00000099  C2 0008	   *	    ret    00008h
+ 0000009C			AddToSeq:
+					INVOKE MoveSequence, ebx, esi, ecx, edx
+ 0000009C  52		   *	    push   edx
+ 0000009D  51		   *	    push   ecx
+ 0000009E  56		   *	    push   esi
+ 0000009F  53		   *	    push   ebx
+ 000000A0  E8 FFFFFF5B	   *	    call   MoveSequence
 				ret
- 00000020  5E		   *	    pop    esi
- 00000021  5A		   *	    pop    edx
- 00000022  59		   *	    pop    ecx
- 00000023  5B		   *	    pop    ebx
- 00000024  58		   *	    pop    eax
- 00000025  C9		   *	    leave  
- 00000026  C2 0008	   *	    ret    00008h
- 00000029			AddNumToSeq ENDP
-
- 00000029			main PROC
-
-
+ 000000A5  5E		   *	    pop    esi
+ 000000A6  5A		   *	    pop    edx
+ 000000A7  59		   *	    pop    ecx
+ 000000A8  5B		   *	    pop    ebx
+ 000000A9  58		   *	    pop    eax
+ 000000AA  C9		   *	    leave  
+ 000000AB  C2 0008	   *	    ret    00008h
+ 000000AE			AddNumToSeq ENDP
+ 000000AE			main PROC
 
 				INVOKE AddNumToSeq, offset sequence, seqLength
- 00000029  6A 0A	   *	    push   +00000000Ah
- 0000002B  68 00000000 R   *	    push   dword  ptr OFFSET FLAT: sequence
- 00000030  E8 FFFFFFCB	   *	    call   AddNumToSeq
+ 000000AE  6A 0A	   *	    push   +00000000Ah
+ 000000B0  68 00000000 R   *	    push   dword  ptr OFFSET FLAT: sequence
+ 000000B5  E8 FFFFFF98	   *	    call   AddNumToSeq
 
- 00000035  B8 00000000		mov eax, 0
- 0000003A  66| A1		mov ax, sequence[4]
-	   00000004 R
- 00000040  E8 00000000 E	call WriteDec
-
+ 000000BA  B8 00000000		mov eax, 0
+ 000000BF  BE 00000000		mov esi, 0
+ 000000C4			cyklus:
+ 000000C4  83 FE 0A			cmp esi, 10
+ 000000C7  74 15			je Finish
+ 000000C9  66| 8B 04 75		mov ax, sequence[esi * 2]
+	   00000000 R
+ 000000D1  E8 00000000 E	call WriteDec
+ 000000D6  E8 00000000 E	call CRLF
+ 000000DB  46			inc esi
+ 000000DC  EB E6		jmp cyklus
+ 000000DE			Finish:
 
 					exit
- 00000045  6A 00	   *	    push   +000000000h
- 00000047  E8 00000000 E   *	    call   ExitProcess
- 0000004C			main ENDP
+ 000000DE  6A 00	   *	    push   +000000000h
+ 000000E0  E8 00000000 E   *	    call   ExitProcess
+ 000000E5			main ENDP
 
 				END main
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/29/26 17:44:42
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/30/26 16:21:49
 MASM Template						(main.asm  Symbols 2 - 1
 
 
@@ -192,18 +254,18 @@ Segments and Groups:
 FLAT . . . . . . . . . . . . . .	GROUP
 STACK  . . . . . . . . . . . . .	32 Bit	 00001000 Para	  Stack	  'STACK'	 
 _DATA  . . . . . . . . . . . . .	32 Bit	 00000014 Para	  Public  'DATA'	
-_TEXT  . . . . . . . . . . . . .	32 Bit	 0000004C Para	  Public  'CODE'	
+_TEXT  . . . . . . . . . . . . .	32 Bit	 000000E5 Para	  Public  'CODE'	
 
 
 Procedures, parameters, and locals:
 
                 N a m e                 Type     Value    Attr
 
-AddNumToSeq  . . . . . . . . . .	P Near	 00000000 _TEXT	Length= 00000029 Public STDCALL
+AddNumToSeq  . . . . . . . . . .	P Near	 00000052 _TEXT	Length= 0000005C Public STDCALL
   paSequence . . . . . . . . . .	DWord	 bp + 00000008
   paLength . . . . . . . . . . .	DWord	 bp + 0000000C
-  Cycle  . . . . . . . . . . . .	L Near	 00000018 _TEXT	
-  AddToSeq . . . . . . . . . . .	L Near	 0000001D _TEXT	
+  Cycle  . . . . . . . . . . . .	L Near	 00000086 _TEXT	
+  AddToSeq . . . . . . . . . . .	L Near	 0000009C _TEXT	
 CloseFile  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 CloseHandle  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 Clrscr . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
@@ -246,6 +308,13 @@ HeapSize . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 IsDigit  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 LocalFree  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 MessageBoxA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+MoveSequence . . . . . . . . . .	P Near	 00000000 _TEXT	Length= 00000052 Public STDCALL
+  paSequence . . . . . . . . . .	DWord	 bp + 00000008
+  paIndex  . . . . . . . . . . .	DWord	 bp + 0000000C
+  paSize . . . . . . . . . . . .	DWord	 bp + 00000010
+  paNumToInsert  . . . . . . . .	DWord	 bp + 00000014
+  PushCycle  . . . . . . . . . .	L Near	 00000019 _TEXT	
+  MoveCycle  . . . . . . . . . .	L Near	 0000002F _TEXT	
 MsgBoxAsk  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 MsgBox . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 OpenInputFile  . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
@@ -304,7 +373,9 @@ WriteStackFrame  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 WriteString  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 WriteToFile  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 WriteWindowsMsg  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-main . . . . . . . . . . . . . .	P Near	 00000029 _TEXT	Length= 00000023 Public STDCALL
+main . . . . . . . . . . . . . .	P Near	 000000AE _TEXT	Length= 00000037 Public STDCALL
+  cyklus . . . . . . . . . . . .	L Near	 000000C4 _TEXT	
+  Finish . . . . . . . . . . . .	L Near	 000000DE _TEXT	
 printf . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
 scanf  . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
 wsprintfA  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
