@@ -1,4 +1,4 @@
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/01/26 13:16:41
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/01/26 14:17:52
 MASM Template						(main.asm  Page 1 - 1
 
 
@@ -24,71 +24,125 @@ Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/01/26 13:16:41
 			      C 
  00000000			.data
 
- 00000000 0A			pocetPrvkov DB 10
- 00000001 20			PocetCyklov DB 32
 
+ 00000000 00000000		setX DWORD 0
+ 00000004 0A			numOfElem DB 10
+ 00000005 20			upperLimit DB 32
 				 
  00000000			.code
 
- 00000000			main PROC
-					
+ 00000000			GenerateSet PROC uses eax ebx ecx edx, paSet:PTR DWORD
 
- 00000000  BB 00000000			mov ebx, 0
- 00000005  BA 00000000			mov edx, 0 ;maska
- 0000000A  B9 00000000			mov ecx, 0
+ 00000000  55		   *	    push   ebp
+ 00000001  8B EC	   *	    mov    ebp, esp
+ 00000003  50		   *	    push   eax
+ 00000004  53		   *	    push   ebx
+ 00000005  51		   *	    push   ecx
+ 00000006  52		   *	    push   edx
+ 00000007  B8 00000000		mov eax, 0
+ 0000000C  B9 00000000		mov ecx, 0
+ 00000011  BB 00000000		mov ebx, 0
+ 00000016  8A 0D 00000004 R	mov cl, numOfElem
 
- 0000000F			Cycle:
-					
- 0000000F  B8 00000020			mov eax, 32
+ 0000001C			Cycle:
+ 0000001C  51				push ecx
 
- 00000014  E8 00000000 E		call RandomRange
- 00000019  BA 00000001			mov edx, 1 ; mnozina
+ 0000001D  A0 00000005 R		mov al, upperLimit
+ 00000022  E8 00000000 E		call RandomRange
+ 00000027  E8 00000000 E		call WriteDec
+ 0000002C  E8 00000000 E		call CRLF
 
- 0000001E  E8 00000000 E		call WriteDec
- 00000023  E8 00000000 E		call CRLF
+ 00000031  8A C8			mov cl, al
+ 00000033  BA 00000001			mov edx, 1
+ 00000038  D3 E2			sal edx, cl
+ 0000003A  0B DA			or ebx, edx
 
- 00000028  8A C8			mov cl , al
- 0000002A  D3 E2			shl edx, cl
- 0000002C  0B DA			or ebx, edx
- 0000002E  8A 0D 00000000 R		mov cl, pocetPrvkov
- 00000034  FE 0D 00000000 R		dec pocetPrvkov
-					
- 0000003A  E2 D3			loop Cycle
+ 0000003C  59				pop ecx
+ 0000003D  E2 DD			loop Cycle
 
- 0000003C  E8 00000000 E		call CRLF
+ 0000003F  8B 75 08			mov esi, paSet
+ 00000042  89 1E			mov [esi], ebx
+				ret
+ 00000044  5A		   *	    pop    edx
+ 00000045  59		   *	    pop    ecx
+ 00000046  5B		   *	    pop    ebx
+ 00000047  58		   *	    pop    eax
+ 00000048  C9		   *	    leave  
+ 00000049  C2 0004	   *	    ret    00004h
+ 0000004C			GenerateSet ENDP
 
- 00000041  BE 00000000			mov esi, 0
- 00000046			VypisMnoziny:
+ 0000004C			WriteSet PROC uses eax ebx ecx edx esi, paSet
 
- 00000046  BA 00000000			mov edx, 0
-						
- 0000004B  D1 CB			ror ebx, 1
- 0000004D  83 D2 00			adc edx, 0
+ 0000004C  55		   *	    push   ebp
+ 0000004D  8B EC	   *	    mov    ebp, esp
+ 0000004F  50		   *	    push   eax
+ 00000050  53		   *	    push   ebx
+ 00000051  51		   *	    push   ecx
+ 00000052  52		   *	    push   edx
+ 00000053  56		   *	    push   esi
+ 00000054  BA 00000000		mov edx, 0
+ 00000059  BE 00000000		mov esi, 0
+ 0000005E  B9 00000000		mov ecx, 0
+ 00000063  8A 0D 00000005 R	mov cl, upperLimit
+ 00000069  8B 5D 08		mov ebx, paSet
 
- 00000050  83 FA 01			cmp edx, 1
- 00000053  74 08			je Vypis
- 00000055			Pokracuj:
- 00000055  46				inc esi
+ 0000006C			Cycle:
+ 0000006C  BA 00000000			mov edx,0
 
- 00000056  83 FE 20			cmp esi, 32
- 00000059  7E EB			jle VypisMnoziny
- 0000005B  EB 0E			jmp Koniec
+ 00000071  D1 CB			ror ebx, 1 
+ 00000073  83 D2 00			adc edx,0
+ 00000076  83 FA 01			cmp edx,1
+ 00000079  74 0C			je Vypis
+ 0000007B			Continue:
+ 0000007B  46				inc esi
+ 0000007C  E2 EE			loop Cycle
+					ret
+ 0000007E  5E		   *	    pop    esi
+ 0000007F  5A		   *	    pop    edx
+ 00000080  59		   *	    pop    ecx
+ 00000081  5B		   *	    pop    ebx
+ 00000082  58		   *	    pop    eax
+ 00000083  C9		   *	    leave  
+ 00000084  C2 0004	   *	    ret    00004h
 
- 0000005D				Vypis:
- 0000005D  8B C6				mov eax, esi
- 0000005F  E8 00000000 E			call WriteDec
- 00000064  E8 00000000 E			call CRLF
- 00000069  EB EA				jmp Pokracuj
- 0000006B				Koniec:
-					
 
+ 00000087			Vypis:
+ 00000087  8B C6			mov eax, esi
+ 00000089  E8 00000000 E		call WriteDec
+ 0000008E  E8 00000000 E		call CRLF
+ 00000093  EB E6			jmp Continue
+
+
+
+
+
+				ret
+ 00000095  5E		   *	    pop    esi
+ 00000096  5A		   *	    pop    edx
+ 00000097  59		   *	    pop    ecx
+ 00000098  5B		   *	    pop    ebx
+ 00000099  58		   *	    pop    eax
+ 0000009A  C9		   *	    leave  
+ 0000009B  C2 0004	   *	    ret    00004h
+ 0000009E			WriteSet ENDP
+
+
+
+ 0000009E			main PROC
+					INVOKE GenerateSet, ADDR setX
+ 0000009E  68 00000000 R   *	    push   OFFSET setX
+ 000000A3  E8 FFFFFF58	   *	    call   GenerateSet
+ 000000A8  E8 00000000 E		call CRLF
+					INVOKE WriteSet, setX
+ 000000AD  FF 35 00000000 R *	    push   setX
+ 000000B3  E8 FFFFFF94	   *	    call   WriteSet
 					exit
- 0000006B  6A 00	   *	    push   +000000000h
- 0000006D  E8 00000000 E   *	    call   ExitProcess
- 00000072			main ENDP
+ 000000B8  6A 00	   *	    push   +000000000h
+ 000000BA  E8 00000000 E   *	    call   ExitProcess
+ 000000BF			main ENDP
 
 				END main
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/01/26 13:16:41
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/01/26 14:17:52
 MASM Template						(main.asm  Symbols 2 - 1
 
 
@@ -182,8 +236,8 @@ Segments and Groups:
 
 FLAT . . . . . . . . . . . . . .	GROUP
 STACK  . . . . . . . . . . . . .	32 Bit	 00001000 Para	  Stack	  'STACK'	 
-_DATA  . . . . . . . . . . . . .	32 Bit	 00000002 Para	  Public  'DATA'	
-_TEXT  . . . . . . . . . . . . .	32 Bit	 00000072 Para	  Public  'CODE'	
+_DATA  . . . . . . . . . . . . .	32 Bit	 00000006 Para	  Public  'DATA'	
+_TEXT  . . . . . . . . . . . . .	32 Bit	 000000BF Para	  Public  'CODE'	
 
 
 Procedures, parameters, and locals:
@@ -204,6 +258,9 @@ FileTimeToDosDateTime  . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 FileTimeToSystemTime . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 FlushConsoleInputBuffer  . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 FormatMessageA . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GenerateSet  . . . . . . . . . .	P Near	 00000000 _TEXT	Length= 0000004C Public STDCALL
+  paSet  . . . . . . . . . . . .	DWord	 bp + 00000008
+  Cycle  . . . . . . . . . . . .	L Near	 0000001C _TEXT	
 GetCommandLineA  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 GetCommandTail . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 GetConsoleCP . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
@@ -285,17 +342,17 @@ WriteFloat . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 WriteHexB  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 WriteHex . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 WriteInt . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteSet . . . . . . . . . . . .	P Near	 0000004C _TEXT	Length= 00000052 Public STDCALL
+  paSet  . . . . . . . . . . . .	DWord	 bp + 00000008
+  Cycle  . . . . . . . . . . . .	L Near	 0000006C _TEXT	
+  Continue . . . . . . . . . . .	L Near	 0000007B _TEXT	
+  Vypis  . . . . . . . . . . . .	L Near	 00000087 _TEXT	
 WriteStackFrameName  . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 WriteStackFrame  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 WriteString  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 WriteToFile  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 WriteWindowsMsg  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-main . . . . . . . . . . . . . .	P Near	 00000000 _TEXT	Length= 00000072 Public STDCALL
-  Cycle  . . . . . . . . . . . .	L Near	 0000000F _TEXT	
-  VypisMnoziny . . . . . . . . .	L Near	 00000046 _TEXT	
-  Pokracuj . . . . . . . . . . .	L Near	 00000055 _TEXT	
-  Vypis  . . . . . . . . . . . .	L Near	 0000005D _TEXT	
-  Koniec . . . . . . . . . . . .	L Near	 0000006B _TEXT	
+main . . . . . . . . . . . . . .	P Near	 0000009E _TEXT	Length= 00000021 Public STDCALL
 printf . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
 scanf  . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
 wsprintfA  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
@@ -419,7 +476,6 @@ NUMLOCK_ON . . . . . . . . . . .	Number	 00000020h
 OPEN_ALWAYS  . . . . . . . . . .	Number	 00000004h   
 OPEN_EXISTING  . . . . . . . . .	Number	 00000003h   
 PeekConsoleInput . . . . . . . .	Text   	 PeekConsoleInputA
-PocetCyklov  . . . . . . . . . .	Byte	 00000001 _DATA	
 RIGHT_ALT_PRESSED  . . . . . . .	Number	 00000001h   
 RIGHT_CTRL_PRESSED . . . . . . .	Number	 00000004h   
 ReadConsoleInput . . . . . . . .	Text   	 ReadConsoleInputA
@@ -529,8 +585,10 @@ lightGreen . . . . . . . . . . .	Number	 0000000Ah
 lightMagenta . . . . . . . . . .	Number	 0000000Dh   
 lightRed . . . . . . . . . . . .	Number	 0000000Ch   
 magenta  . . . . . . . . . . . .	Number	 00000005h   
-pocetPrvkov  . . . . . . . . . .	Byte	 00000000 _DATA	
+numOfElem  . . . . . . . . . . .	Byte	 00000004 _DATA	
 red  . . . . . . . . . . . . . .	Number	 00000004h   
+setX . . . . . . . . . . . . . .	DWord	 00000000 _DATA	
+upperLimit . . . . . . . . . . .	Byte	 00000005 _DATA	
 white  . . . . . . . . . . . . .	Number	 0000000Fh   
 wsprintf . . . . . . . . . . . .	Text   	 wsprintfA
 yellow . . . . . . . . . . . . .	Number	 0000000Eh   
