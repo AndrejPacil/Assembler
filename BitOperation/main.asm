@@ -3,83 +3,64 @@ TITLE MASM Template						(main.asm)
 INCLUDE Irvine32.inc
 .data
 
+pocetPrvkov DB 10
+PocetCyklov DB 32
 
-dlzka equ 20
-input DB dlzka dup(?)
-
-rovnakyPocetSprava DB " je pocet Aciek aj Ociek", 0Ah, 0
-viacejASprava DB  " je pocet Aciek a je ich viacej ako Ociek", 0Ah, 0
-viacejOSprava DB " je pocet Ociek a je ich viacej ako Aciek", 0Ah, 0
-
-
-
-
-
-
-
+ 
 .code
+
 main PROC
-	call Clrscr
-	mov ecx, dlzka
-	mov edx, offset input
-	call ReadString
 	
 
-	mov eax, 0 ;pocitadlo aciek
-	mov ebx, 0 ;pocitadlo ociek
-	mov ecx, 0 ;pocitadlo iteracie
+	mov ebx, 0
+	mov edx, 0 ;maska
+	mov ecx, 0
 
-Cyklus:
+Cycle:
 	
-	cmp ecx, dlzka
-	je VypisPocet
+	mov eax, 32
 
-	cmp input[ecx], "A"
-	je PridajA
+	call RandomRange
+	mov edx, 1 ; mnozina
 
-	cmp input[ecx], "O"
-	je PridajO
+	call WriteDec
+	call CRLF
 
-PokracujCyklus:
-	inc ecx
-	jmp Cyklus
+	mov cl , al
+	shl edx, cl
+	or ebx, edx
+	mov cl, pocetPrvkov
+	dec pocetPrvkov
 	
-PridajA:
-	inc eax
-	jmp PokracujCyklus
+	loop Cycle
 
-PridajO:
-	inc ebx
-	jmp PokracujCyklus
+	call CRLF
 
-Rovnako:
-	call WriteDec
-	mov edx, offset rovnakyPocetSprava
-	call WriteString
+	mov esi, 0
+VypisMnoziny:
+
+	mov edx, 0
+		
+	ror ebx, 1
+	adc edx, 0
+
+	cmp edx, 1
+	je Vypis
+Pokracuj:
+	inc esi
+
+	cmp esi, 32
+	jle VypisMnoziny
 	jmp Koniec
 
-ViacejA:
-	call WriteDec
-	mov edx, offset viacejASprava
-	call WriteString
-	jmp Koniec
+	Vypis:
+		mov eax, esi
+		call WriteDec
+		call CRLF
+		jmp Pokracuj
+	Koniec:
+	
 
-ViacejO:
-	mov eax, ebx
-	call WriteDec
-	mov edx, offset viacejOSprava
-	call WriteString
-	jmp Koniec
-
-VypisPocet:
-	cmp eax,ebx
-	je Rovnako
-
-	cmp eax,ebx
-	jg ViacejA
-
-	jmp ViacejO
-Koniec:
 	exit
 main ENDP
 

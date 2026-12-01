@@ -1,2 +1,5 @@
 C:\FRI\michalek\Project_sample_2026\Debug\Project.exe
-C:\Users\Andrej\OneDrive - Žilinská univerzita v Žiline\Sojaz\dm\PlanetNebucron\Debug\Project.exe
+C:\Users\Andrej\OneDrive - Žilinská univerzita v Žiline\Sojaz\dm\Project_sample_2026\Debug\Project.exe
+C:\Users\Andrej\OneDrive - Žilinská univerzita v Žiline\Sojaz\dm\SmallestNumber\Debug\Project.exe
+C:\Users\Andrej\OneDrive - Žilinská univerzita v Žiline\Sojaz\dm\ReadSeqOfNum\Debug\Project.exe
+C:\Users\Andrej\OneDrive - Žilinská univerzita v Žiline\Sojaz\dm\BitOperation\Debug\Project.exe
